@@ -19,7 +19,7 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 #define GRUEN 5
 #define BUZZER 23
 
-#define MAX_AUTOS 10
+#define MAX_AUTOS 5
 #define abstandLimit 15  // cm Abstand zum Erkennen
 
 // WebServer-Instanz erstellen (Port 80)
@@ -38,6 +38,7 @@ int autos = 0;
 bool schrankeZu = false;
 
 int full = 0;
+int belegt = 0;
 
 void handleGateRequest() {
   if (server.hasArg("status")) {  // Überprüfe, ob der Parameter "status" vorhanden ist
@@ -46,15 +47,17 @@ void handleGateRequest() {
     Serial.println("Empfangener Status: " + statusValue);
 
     if (statusValue == "1") {
-      // Hier kannst du Aktionen ausführen, wenn status=1 empfangen wird
+      belegt = 1;
       Serial.println("Status ist 1 - Aktion ausführen");
       server.send(200, "text/plain", "OK - Status 1 empfangen");
     } else {
       server.send(200, "text/plain", "OK - Status empfangen, aber nicht 1");
+      belegt = 0;
     }
   } else {
     server.send(400, "text/plain", "Fehler: Status-Parameter fehlt");
   }
+  updateAnzeige();
 }
 
 void setup() {
@@ -142,7 +145,7 @@ void updateAnzeige() {
   display.print("Autos: ");
   display.println(autos);
 
-  if (autos < MAX_AUTOS) {
+  if (!belegt) {
     display.println("Schranke: Offen");
     schrankeZu = false;
     isMusicPlaying = false; // Musik stoppen
@@ -156,9 +159,9 @@ void updateAnzeige() {
   }
 
   display.display();
-  digitalWrite(GRUEN, autos < 5);
-  digitalWrite(GELB, autos == 5);
-  digitalWrite(ROT, autos >= MAX_AUTOS);
+  digitalWrite(GRUEN, autos < MAX_AUTOS);
+  digitalWrite(GELB, autos >= MAX_AUTOS);
+  digitalWrite(ROT, belegt);
 }
 
 void updateElevatorMusic() {
@@ -210,7 +213,7 @@ void loop() {
       if (abstandLinks >= abstandLimit) break; // linke Hand weg → Abbruch
 
       if (abstandRechts < abstandLimit) {
-        if (autos < MAX_AUTOS) {
+        if (autos < 10) {
           autos++;
           Serial.println("🚗 Auto REIN");
           Serial.println(abstandLinks);
