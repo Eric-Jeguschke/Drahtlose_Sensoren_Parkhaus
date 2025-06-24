@@ -28,7 +28,7 @@ WebServer server(80);  // <-- Diese Zeile war im Originalcode nicht vorhanden!
 // WiFi - Anpassen!
 const char* ssid = "Philip";
 const char* password = "philip22";
-const char* webControllerIP = "http://192.168.82.60";
+const char* webControllerIP = "http://192.168.154.60";
 
 unsigned long previousNoteTime = 0;
 int currentNote = 0;

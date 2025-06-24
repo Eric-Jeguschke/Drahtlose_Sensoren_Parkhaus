@@ -25,7 +25,6 @@ void setup() {
   server.on("/", HTTP_GET, handleRoot);
   server.on("/status", HTTP_GET, handleStatus);
   server.on("/update", HTTP_GET, handleUpdate);
-  server.on("/alarm", HTTP_GET, handleAlarm);
 
   server.begin();
   Serial.println("HTTP Server gestartet");
@@ -140,12 +139,10 @@ void handleUpdate() {
   if (server.hasArg("motion")) {
     motionDetected = (server.arg("motion") == "1");
   }
-  server.send(200, "text/plain", "OK");
-}
 
-void handleAlarm() {
-  alarmActive = true;
-  server.send(200, "text/plain", "Alarm aktiviert");
-  delay(5000);
-  alarmActive = false;
+  if (server.hasArg("alarm")) {
+    alarmActive = (server.arg("alarm") == "1");
+  }
+
+  server.send(200, "text/plain", "OK");
 }
